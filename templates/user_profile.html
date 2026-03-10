@@ -1,0 +1,18 @@
+{% extends 'base.html' %} {% block content %}
+    <div class="container mt-5">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">User Profile</h2>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Username:</strong> {{ user.username }}</li>
+            <li class="list-group-item"><strong>Email:</strong> {{ user.email }}</li>
+            <li class="list-group-item"><strong>Mobile:</strong> {{ user.mobile }}</li>
+            <li class="list-group-item"><strong>Subscription:</strong> {{ user.subtype }}</li>
+            <li class="list-group-item"><strong>Expiry Date:</strong> {{ user.end }}</li>
+            <!-- Add more user details as needed -->
+          </ul>
+
+        </div>
+      </div>
+    </div>
+{% endblock %}

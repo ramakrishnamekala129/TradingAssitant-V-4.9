@@ -1,0 +1,821 @@
+{% extends 'base.html' %} {% block content %}
+<style>
+  .positive-pnl {
+    color: green;
+  }
+
+  .negative-pnl {
+    color: red;
+  }
+/* Define keyframes for flashing effect */
+@keyframes flash {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Apply animation to the flashing button */
+#flashing-btn {
+  animation: flash 1s infinite;
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.0.4/socket.io.js" integrity="sha512-aMGMvNYu8Ue4G+fHa359jcPb1u+ytAF+P2SCb+PxrjCdO3n3ZTxJ30zuH39rimUggmTwmh2u7wvQsDTHESnmfQ==" crossorigin="anonymous"></script>
+
+
+<div class="container mt-4">
+  {% with messages = get_flashed_messages() %}
+         {% if messages %}
+               {% for message in messages %}
+                    <div>{{ message }}</div>
+               {% endfor %}
+         {% endif %}
+  {% endwith %}
+  <div class="row">
+        
+          <!--<div class="col mb-2">
+        <h4><a href="{{ url_for('stockslist') }}"><span class="badge bg-secondary bg-danger" id="flashing-btn">Stocks</span></a></h4>
+      </div>-->
+
+      {% if not usersubscri %}
+      <div class="col mb-2">
+        
+        <h4><span class="badge bg-secondary bg-danger">Plan is Expired</span></h4>
+        
+      </div>
+      {% else %}
+      <div class="col-md-2">
+      
+                      <h4><a  href="{{ url_for('add_rf_form') }}"><span class="badge bg-secondary bg-success" aria-haspopup="true" aria-expanded="false">SSALGO AUTO</span></a></h4>
+      
+    </div>
+      <div class="col mb-2">
+              <div class="dropdown">
+                  <button class="btn btn-success dropdown-toggle" type="button" id="addStrategyDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                      Add EQUITY Strategy
+                  </button>
+                  <div class="dropdown-menu" aria-labelledby="addStrategyDropdown">
+                      <div class="dropdown-divider"></div>
+                      
+
+                      <a class="dropdown-item" href="{{ url_for('add_ssequityfno_eq_form') }}">EQUITY OPTIONS FUTURE</a>
+                      <!--<div class="dropdown-divider"></div>
+                      <a class="dropdown-item" href="{{ url_for('add_ssequity_form') }}">SSEQUITY Options</a>
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item" href="{{ url_for('add_ssequity_fut_form') }}">Index FUTURE SSEQUITY</a>
+                       -->
+                  </div>
+              </div></div>
+      <div class="col mb-2">
+      <div class="dropdown">
+        <button class="btn btn-success dropdown-toggle" type="button" id="addStrategyDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            Add Strategy
+        </button>
+        <div class="dropdown-menu" aria-labelledby="addStrategyDropdown">
+            <a class="dropdown-item" href="{{ url_for('add_rf_form') }}">SSAUTO Options</a>
+            <a class="dropdown-item" href="{{ url_for('add_sstrike_form') }}">New 143</a>
+            <a class="dropdown-item" href="{{ url_for('add_ema_form') }}">143 Options</a>
+            <!--<a class="dropdown-item" href="{{ url_for('add_ema1_form') }}">SSALGO Options</a>-->
+            <a class="dropdown-item" href="{{ url_for('add_ssalgo_form') }}">SSALGOHF Options</a>
+            
+            
+            <!--<a class="dropdown-item" href="{{ url_for('add_pema_form') }}">SSTrend Options</a>-->
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="{{ url_for('add_ssalgo_fut_form') }}">Index FUTURE SSALGO</a>
+            <!--<a class="dropdown-item" href="{{ url_for('add_ssauto_fut_form') }}">Index FUTURE SSAUTO</a>-->
+            <a class="dropdown-item" href="{{ url_for('add_ema_fut_form') }}">Index FUTURE 143</a>
+        </div>
+    </div></div>
+
+    <div class="col mb-2">
+      <div class="dropdown">
+        <button class="btn btn-success dropdown-toggle" type="button" id="addStrategyDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            Add Order
+        </button>
+        <div class="dropdown-menu" aria-labelledby="addStrategyDropdown">
+            <a class="dropdown-item" href="{{ url_for('add_rf_form') }}">SSAUTO Options</a>
+
+            <a class="dropdown-item"  href="{{ url_for('add_order_form') }}"
+              >Add Order</a
+            >
+            <a class="dropdown-item" href="{{ url_for('add_new_order_form') }}"
+              >Add New Order</a
+            >
+
+            <a class="dropdown-item" href="{{ url_for('add_fractal_order_form') }}"
+              >Add Fractal Order</a
+            >
+            <a class="dropdown-item" href="{{ url_for('add_fractalnubia_order_form') }}"
+              >Add Fractal Nubia Order</a
+            >
+            <a class="dropdown-item" href="{{ url_for('add_fractalnubiatime_order_form') }}"
+              >Add Fractal Nubia Time Order</a
+            >
+            <a class="dropdown-item" href="{{ url_for('add_fractalnubiatimehedge_order_form') }}"
+              >Add Fractal Nubia Time Hedge Order</a
+            >
+            <a class="dropdown-item"  href="{{ url_for('add_fractalhedge_order_form') }}" 
+              >Add Fractal Hedge Order</a
+            >
+        </div>
+    </div></div>
+
+
+    
+
+    {% if equity %}
+    <div class="col-md-2">
+      
+                      <h4><a  href="{{ url_for('add_ssequity_eq_form') }}"><span class="badge bg-secondary bg-success">Chartink</span></a></h4>
+      
+    </div>
+      {% endif %}
+      
+     
+          
+
+
+      {% endif %}
+
+      <div class="col mb-2">
+        {% if  userlog %}
+        <h3><span class="badge bg-secondary bg-success">*****</span></h3>
+        {% else %}
+        <h4><a href="https://ant.aliceblueonline.com"><span class="badge bg-secondary bg-danger">LOGIN WITH YOUR ALICEBLUE ACCOUNT</span></a></h4>
+        <h4><a href="https://ant.aliceblueonline.com"><span class="badge bg-secondary bg-danger">మీ ALICEBLUE అకౌంట్ లాగిన్ చేయండి</span></a></h4>
+
+        {% endif %}
+      </div>
+      
+      {% if adminuser %}
+      <div class="col mb-2">
+        
+        <h4><a href="{{ url_for('admin') }}"><span class="badge bg-secondary bg-warning">Admin</span></a></h4>
+        
+      </div>
+      {% endif %}
+      
+</div>
+  <h2>Strategy Table</h2>
+  
+
+<div class="table-responsive">
+  <table class="table table-bordered table-sm" style="max-height: 50px;overflow-x: auto;overflow-y: auto;">
+    <thead>
+      <tr>
+        <th>Actions</th>
+        <th>Time</th>
+        <th>BOT</th>
+        <th>Strategy</th>
+        <th>Symbol</th>
+        <th>TF</th>
+        <th>Live</th>
+        <th>LOTS</th>
+        <th>Duration</th>
+        <th>B/S Mode</th>
+        <th>Status</th>
+        
+      </tr>
+    </thead>
+    <tbody>
+
+      {% for order in strategy %}
+      <tr>
+
+        <td>
+          {% if order["status"] == 'opened' %}
+            <a href="{{ url_for('stop_ssalgo', order_time=order['botcode']) }}"
+            class="btn btn-danger btn-sm"
+            >Stop</a>
+            <a href="{{ url_for('edit_strategy_form', order_time=order['botcode']) }}"
+            class="btn btn-primary btn-sm"
+            >Modify</a>
+          {% else %}
+            {% if usersubscri %}
+        
+
+            <a href="{{ url_for('start_ssalgo', order_time=order['botcode']) }}"
+            class="btn btn-success btn-sm"
+            >Start</a>
+
+             {% endif %}
+            <a href="{{ url_for('edit_strategy_form', order_time=order['botcode']) }}"
+            class="btn btn-primary btn-sm"
+            >Modify</a>
+            <a href="{{ url_for('delete_ssalgo', order_time=order['botcode']) }}"
+            class="btn btn-danger btn-sm"
+            >Delete</a>
+            {% endif %}
+        </td>
+        <td>{{ order["time"] }}</td>
+        <td>{{ order["botname"] }}</td>
+        <td>{{ order["strategy"] }}</td>
+        <td>{{ order["symbol"] }}</td>
+        <td>{{ order["timeframe"] }}</td>
+        <td>{{ 'Live' if order['live'] else 'Paper' }}</td>
+        <td>{{ order["lot"] }}</td>
+        <td>{{ 'Intraday' if order["intraday"] else 'Positional' }}</td>
+        <td>{{ 'Buyer' if order["BSmode"] else 'Seller' }}</td>
+        <td>{{ order["status"] }}</td>
+ 
+
+        
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+
+<div class="container mt-5">
+    <h2>Live Positions</h2>
+    <div class="table-responsive-sm">
+    <table id="positionsTable" class="table table-bordered table-sm" style="max-height: 50px;overflow-x: auto;overflow-y: auto;">
+        <thead>
+            <tr>
+                <th>PNL</th>
+                <th>Time</th>
+                <th>BOT</th>
+                <th>Symbol</th>
+                <th>Entry</th>
+                <th>S LTP</th>
+                <th>LTP</th>
+                <th>Live</th>
+                <th>LOTS</th>
+                <th>B/S</th>
+                <th>Mode</th>
+                <th>Duration</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table></div>
+</div>
+
+<div class="container mt-5">
+    <h2>Hedge Live Positions</h2>
+    <div class="table-responsive-sm">
+    <table id="hedgepositionsTable" class="table table-bordered table-sm" style="max-height: 50px;overflow-x: auto;overflow-y: auto;">
+        <thead>
+            <tr>
+                <th>PNL</th>
+                <th>Time</th>
+                <th>BOT</th>
+                <th>Symbol</th>
+                <th>Entry</th>
+                <th>S LTP</th>
+                <th>LTP</th>
+                <th>Live</th>
+                <th>LOTS</th>
+                <th>B/S</th>
+                <th>Mode</th>
+                <th>Duration</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+            <tfoot>  
+        <tr>  
+            <td colspan="13" id="totalPNLDisplay"></td>  
+        </tr>  
+    </tfoot>  
+    </table></div>
+</div>
+
+
+<div id="log"></div>
+
+{% if not fixed %}
+<div class="container mt-4">
+  <div class="mb-2">
+    <a href="{{ url_for('add_order_form') }}" class="btn btn-success"
+      >Add Order</a
+    >
+  </div>
+  <div class="mb-2">
+    <a href="{{ url_for('add_new_order_form') }}" class="btn btn-success"
+      >Add New Order</a
+    >
+  </div>
+
+  <div class="mb-2">
+    <a href="{{ url_for('add_fractal_order_form') }}" class="btn btn-success"
+      >Add Fractal Order</a
+    >
+  </div>
+
+    <div class="mb-2">
+    <a href="{{ url_for('add_fractalhedge_order_form') }}" class="btn btn-success"
+      >Add Fractal Hedge Order</a
+    >
+  </div>
+  <h2>Order Table</h2>
+  
+
+<div class="table-responsive-sm">
+  <table class="table table-bordered table-sm" style="max-height: 50px;overflow-x: auto;overflow-y: auto;">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Symbol</th>
+        <th>IN TRADE</th>
+        <th>T Type</th>
+        <th>S LTP</th>
+        <th>CMP</th>
+        <th>T Price</th>
+        <th>Option</th>
+        <th>LOTS</th>
+        <th>Trail </th>
+        <th>TSL</th>
+        <th>TP1</th>
+        <th>TP2</th>
+        <th>SL</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      {% for order in orders %}
+      <tr>
+        <td>{{ order["entry_id"] }}</td>
+        <td>{{ order["symbol"] }}</td>
+        <td>NO</td>
+        <td>{{ order["trigger_type"] }}</td>
+        <td id="price_{{order['time']}}"></td>
+        <td>{{ order["comparator_type"] }}</td>
+        <td>{{ order["trigger_price"] }}</td>
+        <td>{{ order["option_type"] }}</td>
+        <td>{{ order["lot"] }}</td>
+        <td>{{ order["trail"] }}</td>
+        <td>{{ order["trail_stoploss"] }}</td>
+        <td>{{ order["tp_1"] }}</td>
+        <td>{{ order["tp_2"] }}</td>
+        <td>{{ order["sl"] }}</td>
+
+        <td>
+          <a
+            href="{{ url_for('edit_order_form', order_time=order['time']) }}"
+            class="btn btn-primary btn-sm"
+            >Edit</a
+          >
+          <a
+            href="{{ url_for('delete_order', order_time=order['time']) }}"
+            class="btn btn-danger btn-sm"
+            >Delete</a
+          >
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<div class="container mt-4">
+  <h2>Position Table</h2>
+<div class="table-responsive-sm">
+
+  <table class="table table-bordered table-sm" style="max-height: 50px;overflow-x: auto;overflow-y: auto;">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Symbol</th>
+        <th>T Type</th>
+        <th>S LTP</th>
+        <th>LTP</th>
+        <th>CMP</th>
+        <th>T Price</th>
+        <th>Option</th>
+        <th>LOTS</th>
+        <th>Trail </th>
+        <th>TSL</th>
+        <th>TP1</th>
+        <th>TP2</th>
+        <th>SL</th>
+        <th>PNL</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      {% for order in positions %}
+      <tr>
+        <td>{{ order["time"] }}</td>
+        <td>{{ order["optionname"] }}</td>
+        <td>{{ order["track"] }}</td>
+        <td id="current_price_{{order['entry_id']}}"></td>
+        <td id="current_option_price_{{order['entry_id']}}"></td>
+        <td>{{ order["comparator_type"] }}</td>
+        <td>{{ order["entry_price"] }}</td>
+        <td>{{ order["side"] }}</td>
+        <td>{{ order["lot"] }}</td>
+        <td>{{ order["trail"] }}</td>
+        <td>{{ order["tsl"] }}</td>
+        <td>{{ order["tp_1"] }}</td>
+        <td>{{ order["tp_2"] }}</td>
+        <td>{{ order["sl"] }}</td>
+        <td id="pnl_{{order['entry_id']}}">{{ order["pnl"] }}</td>
+
+        <td>
+          <a href="{{ url_for('edit_position_form', position_time=order['entry_id']) }}"
+            class="btn btn-primary btn-sm"
+            >Update</a>
+          <a href="{{ url_for('delete_position', position_time=order['entry_id']) }}"
+            class="btn btn-danger btn-sm">Exit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<div class="container mt-4">
+  <h2>Closed Order Table</h2>
+  <div class="table-responsive-sm">
+  <table class="table table-bordered table-sm" style="max-height: 50px;overflow-x: auto;overflow-y: auto;">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Symbol</th>
+        <th>IN TRADE</th>
+        <th>T Type</th>
+        <th>S LTP</th>
+
+        <th>CMP</th>
+        <th>T Price</th>
+        <th>Option</th>
+        <th>LOTS</th>
+        <th>Trail </th>
+        <th>TSL</th>
+        <th>TP1</th>
+        <th>TP2</th>
+        <th>SL</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      {% for order in closedorders %}
+      <tr>
+        <td>{{ order["entry_id"] }}</td>
+        <td>{{ order["symbol"] }}</td>
+        <td>NO</td>
+        <td>{{ order["trigger_type"] }}</td>
+        <td >0</td>
+        <td>{{ order["comparator_type"] }}</td>
+        <td>{{ order["trigger_price"] }}</td>
+        <td>{{ order["option_type"] }}</td>
+        <td>{{ order["lot"] }}</td>
+        <td>{{ order["trail"] }}</td>
+        <td>{{ order["trail_stoploss"] }}</td>
+        <td>{{ order["tp_1"] }}</td>
+        <td>{{ order["tp_2"] }}</td>
+        <td>{{ order["sl"] }}</td>
+
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<div class="container mt-4">
+  <h2>Closed Position Table</h2>
+  <div class="table-responsive-sm">
+
+  <table class="table table-bordered table-sm scrollable-table" style="max-height: 50px;overflow-y: auto;">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Symbol</th>
+        <th>T Type</th>
+        <th>S LTP</th>
+        <th>LTP</th>
+        <th>CMP</th>
+        <th>T Price</th>
+        <th>Option</th>
+        <th>LOTS</th>
+        <th>Trail </th>
+        <th>TSL</th>
+        <th>TP1</th>
+        <th>TP2</th>
+        <th>SL</th>
+        <th>PNL</th>
+        <th>Close Time</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      {% for order in closedpositions %}
+      <tr>
+        <td>{{ order["time"] }}</td>
+        <td>{{ order["optionname"] }}</td>
+        <td>{{ order["track"] }}</td>
+        <td id="current_price_{{order['entry_id']}}">0</td>
+
+        <td id="current_option_price_{{order['entry_id']}}">0</td>
+        <td>{{ order["comparator_type"] }}</td>
+        <td>{{ order["entry_price"] }}</td>
+        <td>{{ order["side"] }}</td>
+        <td>{{ order["lot"] }}</td>
+        <td>{{ order["trail"] }}</td>
+        <td>{{ order["tsl"] }}</td>
+        <td>{{ order["tp_1"] }}</td>
+        <td>{{ order["tp_2"] }}</td>
+        <td>{{ order["sl"] }}</td>
+        <td >{{ order["pnl"] }}</td>
+        <td >{{ order["exittime"] }}</td>
+        
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+
+
+
+</div>
+{% endif %}
+
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script>
+    function updatePNLAndCurrentPrice(entry_id) {
+        // Make an AJAX request to the server endpoint
+        $.ajax({
+            url: `/get_pnl_current_price/${entry_id}`,
+            type: 'GET',
+            success: function (data) {
+                // Update the corresponding elements on the page
+                $(`#pnl_${entry_id}`).text(data.pnl);
+                $(`#current_price_${entry_id}`).text(data.current_price);
+                $(`#current_option_price_${entry_id}`).text(data.option_price);
+            },
+            error: function (error) {
+                console.error('Error fetching PNL and current price:', error);
+            }
+        });
+    }
+
+    // Function to fetch order entry IDs from the server
+    function getOrderEntryIds() {
+        // Make an AJAX request to get the order entry IDs
+        $.ajax({
+            url: '/get_order_entry_ids',
+            type: 'GET',
+            success: function (data) {
+                // Start periodic updates with the retrieved order entry IDs
+                const order_entry_ids = data.order_entry_ids;
+                order_entry_ids.forEach(updatePNLAndCurrentPrice);
+
+                // Periodically update PNL and current price every 2 seconds
+                setInterval(function () {
+                    order_entry_ids.forEach(updatePNLAndCurrentPrice);
+                }, 2000);
+            },
+            error: function (error) {
+                console.error('Error fetching order entry IDs:', error);
+            }
+        });
+    }
+
+    // Call the function to fetch order entry IDs when the page loads
+    $(document).ready(getOrderEntryIds);
+</script>
+ <script type="text/javascript" charset="utf-8">
+    $(document).ready(function() {
+    var socket = io();
+
+    socket.on('connect', function() {
+        socket.emit('my_event', {data: 'I\'m connected!'});
+    });
+
+    socket.on('my_response', function(msg, cb) {
+        console.log("Raw message received:", msg);
+        //$('#log').append('<br>' + $('<div/>').text('Received #' + msg.count + ': ' + JSON.stringify(msg.position)).html());
+
+        let data;
+        try {
+            data = typeof msg.position === "string" ? JSON.parse(msg.position) : msg.position;
+            console.log("Parsed data:", data);
+        } catch (e) {
+            console.error("Failed to parse data:", e);
+            data = null;
+        }
+
+        if (Array.isArray(data)) {
+            updateRows(data);
+            updatehedgeRows(data);
+        } else {
+            console.error("Data is not an array:", data);
+        }
+
+        if (cb) cb();
+    });
+    function calculateDetailedPNL(data) {  
+    let stats = {  
+        totalPNL: 0,  
+        positivePNL: 0,  
+        negativePNL: 0,  
+        totalPositions: 0,  
+        profitablePositions: 0,  
+        lossingPositions: 0  
+    };  
+
+    $.each(data, function(index, item) {  
+        if (item.pos && item.pos.length > 0) {  
+            $.each(item.pos, function(posIndex, position) {  
+                let pnl = parseFloat(position.pnl) || 0;  
+                
+                stats.totalPNL += pnl;  
+                stats.totalPositions++;  
+
+                if (pnl > 0) {  
+                    stats.positivePNL += pnl;  
+                    stats.profitablePositions++;  
+                } else if (pnl < 0) {  
+                    stats.negativePNL += pnl;  
+                    stats.lossingPositions++;  
+                }  
+            });  
+        }  
+    });  
+
+    return stats;  
+}  
+
+// Usage example  
+let pnlStats = calculateDetailedPNL(data);  
+console.log("Total PNL:", pnlStats.totalPNL);  
+console.log("Profitable Positions:", pnlStats.profitablePositions);  
+console.log("Losing Positions:", pnlStats.lossingPositions);  
+
+
+    function updateRows(data) {
+        var tableBody = $("#positionsTable tbody");
+        tableBody.empty();
+
+        $.each(data, function(index, position) {
+            var pnlColor = position.pnl > 0 ? "green" : "red";
+
+            var row = "<tr>" +
+                "<td style='color:" + pnlColor + "; font-weight: bold;'>" + position.pnl + "</td>" +
+                "<td>" + new Date(position.time * 1000).toLocaleTimeString() + "</td>" +
+                "<td>" + position.botname + "</td>" +
+                "<td>" + position.optionname + "</td>" +
+
+                "<td>" + position.entry_price + "</td>" +
+                "<td>" + position.optionexit + "</td>" +
+                "<td>" + position.current_price + "</td>" +
+                "<td>" + (position.live ? "Live" : "Paper") + "</td>" +
+                "<td>" + position.lot + "</td>" +
+                "<td>" + (position.side) + "</td>" +
+                "<td>" + (position.BSmode ? "Buy" : "Sell") + "</td>" +
+                "<td>" + (position.intraday ? "Intraday" : "Positional") + "</td>" +
+                "<td>" + position.status + "</td>" +
+                "<td>" +
+                  "<a href='/delete_oposition/" + position.entry_id + "' class='btn btn-danger btn-sm'>Exit</a>" +
+                "</td>" +
+            "</tr>";
+
+            tableBody.append(row);
+        });
+    }
+    
+function updatehedgeRows(data) {  
+    var tableBody = $("#hedgepositionsTable tbody");  
+    tableBody.empty();  
+
+    // Variable to track total PNL  
+    var totalPNL = 0;  
+
+    // Check if data is valid and has positions  
+    if (!data || !data.length) {  
+        tableBody.append("<tr><td colspan='13'>No positions found</td></tr>");  
+        return;  
+    }  
+
+    $.each(data, function(index, item) {  
+        // Check if 'pos' array exists and has elements  
+        if (item.pos && item.pos.length > 0) {  
+            $.each(item.pos, function(posIndex, position) {  
+                // Ensure position is not undefined  
+                if (!position) return;  
+
+                // Add to total PNL  
+                totalPNL += parseFloat(position.cpnl) || 0;  
+
+                // Determine PNL color  
+                var pnlColor = position.cpnl > 0 ? "green" : (position.cpnl < 0 ? "red" : "black");  
+
+                // Format timestamp  
+                var formattedTime = position.time ? new Date(position.time * 1000).toLocaleTimeString() : "N/A";  
+
+                // Create row with error handling for undefined values  
+                var row = "<tr>" +  
+                    "<td style='color:" + pnlColor + "; font-weight: bold;'>" + (position.cpnl || 0) + "</td>" +  
+                    "<td>" + formattedTime + "</td>" +  
+                    "<td>" + (position.botname || 'N/A') + "</td>" +  
+                    "<td>" + (position.optionname || 'N/A') + "</td>" +  
+                    "<td>" + (position.entry_price || 'N/A') + "</td>" +  
+                    "<td>" + (position.optionexit || 'N/A') + "</td>" +  
+                    "<td>" + (position.current_price || 'N/A') + "</td>" +  
+                    "<td>" + (position.live ? "Live" : "Paper") + "</td>" +  
+                    "<td>" + (position.lot || 'N/A') + "</td>" +  
+                    "<td>" + (position.side || 'N/A') + "</td>" +  
+                    "<td>" + (position.side === 'BUY' ? "Buy" : "Sell") + "</td>" +  
+                    "<td>" + (position.decision === 'intrade' ? "Intraday" : "Positional") + "</td>" +  
+                    "<td>" + (position.status || 'N/A') + "</td>" +  
+                    "<td>" +  
+                      "<a href='/delete_oposition/" + (position.entry_id || '') + "' class='btn btn-danger btn-sm'>Exit</a>" +  
+                    "</td>" +  
+                "</tr>";  
+
+                tableBody.append(row);  
+            });  
+        }  
+    });  
+
+    // If no positions were added, show a message  
+    if (tableBody.children().length === 0) {  
+        tableBody.append("<tr><td colspan='13'>No active positions</td></tr>");  
+    }  
+
+    // Add total PNL row  
+    var totalPNLColor = totalPNL > 0 ? "green" : (totalPNL < 0 ? "red" : "black");  
+    var totalPNLRow = "<tr class='total-pnl-row'>" +  
+        "<td colspan='0' style='color:" + totalPNLColor + "; font-weight: bold;'>Total PNL: " + totalPNL.toFixed(2) + "</td>" +  
+        "<td colspan='12'></td>" +  
+    "</tr>";  
+    tableBody.append(totalPNLRow);  
+
+    // Optional: Update a separate total PNL display element  
+    $("#totalPNLDisplay").text("Total PNL: " + totalPNL.toFixed(2));  
+    $("#totalPNLDisplay").css('color', totalPNLColor);  
+}  
+
+// Optional: Add this HTML element in your page  
+// <div id="totalPNLDisplay"></div>
+    $('form#test').submit(function(event) {
+        socket.emit('test_message', {data: 'Test message sent'});
+        return false;
+    });
+    $('form#broadcast').submit(function(event) {
+        socket.emit('broadcast_message', {data: 'broadcast triggered'});
+        return false;
+    });
+});
+
+</script>
+
+<!--
+<script>
+$(document).ready(function() {
+    function updateTable() {
+        $.ajax({
+            url: "/get_all_position",
+            type: "GET",
+            success: function(data) {
+                updateRows(data);
+            },
+            error: function(error) {
+                console.log("Error fetching data:", error);
+            }
+        });
+    }
+
+    function updateRows(data) {
+        var tableBody = $("#positionsTable tbody");
+        tableBody.empty();
+
+        $.each(data, function(index, position) {
+            // Determine the font color based on the value of "pnl"
+            var pnlColor = position.pnl > 0 ? "green" : "red";
+
+            var row = "<tr>" +
+                "<td style='color:" + pnlColor + "; font-weight: bold;'>" + position.pnl + "</td>" +
+                "<td>" + new Date(position.time * 1000).toLocaleTimeString() + "</td>" +
+                "<td>" + position.botname + "</td>" +
+                "<td>" + position.optionname + "</td>" +
+                "<td>" + position.optionexit + "</td>" +
+                "<td>" + position.current_price + "</td>" +
+                "<td>" + (position.live ?"Live":"Paper") + "</td>" +
+                "<td>" + position.lot + "</td>" +
+                "<td>" + (position.side ) + "</td>" +
+                "<td>" + (position.BSmode ? "Buy" : "Sell") + "</td>" +
+                "<td>" + (position.intraday?"Intraday":"Positional") + "</td>" +
+                "<td>" + position.status + "</td>" +
+                
+                "<td>" +
+                  "<a href='/delete_oposition/" + position.entry_id + "' class='btn btn-danger btn-sm'>Exit</a>" +
+                    "</td>" +
+                "</tr>";
+                
+            tableBody.append(row);
+        });
+    }
+
+    setInterval(updateTable, 2000); // Update every 2 seconds
+});
+</script>
+-->
+{% endblock %}

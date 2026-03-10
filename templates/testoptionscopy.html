@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Option Search Test</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchOptionsFromAPI();
+        });
+
+        let allOptions = []; // Store all options globally
+
+        function fetchOptionsFromAPI() {
+            fetch('/tradesymbols')
+            .then(response => response.json())
+            .then(data => {
+                if (!Array.isArray(data)) {
+                    console.error("Invalid data format:", data);
+                    return;
+                }
+
+                allOptions = data; // Store all options
+
+                const optionsList = document.getElementById("optionsList");
+                optionsList.innerHTML = ""; // Clear existing options
+
+                data.forEach(option => {
+                    let listItem = document.createElement("option");
+                    listItem.value = option;
+                    listItem.textContent = option;
+                    optionsList.appendChild(listItem);
+                });
+            })
+            .catch(error => console.error("Error fetching options:", error));
+        }
+
+     function searchOptions() {
+        let searchTerm = document.getElementById("searchBox").value.toUpperCase().replace(/\s+/g, '');
+        let optionsList = document.getElementById("optionsList");
+
+        optionsList.innerHTML = ""; // Clear dropdown
+
+        if (searchTerm.length < 3) {
+            let defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Type at least 3 letters...";
+            optionsList.appendChild(defaultOption);
+            return; // Don't search until 3 characters are entered
+        }
+
+        let filteredOptions = allOptions.filter(option => 
+            option.toUpperCase().replace(/\s+/g, '').includes(searchTerm)
+        );
+
+        filteredOptions.forEach(option => {
+            let listItem = document.createElement("option");
+            listItem.value = option;
+            listItem.textContent = option;
+            optionsList.appendChild(listItem);
+        });
+    }
+
+    </script>
+</head>
+<body>
+    <div class="container mt-4">
+        <h3>Search Options</h3>
+        <input type="text" id="searchBox" class="form-control" onkeyup="searchOptions()" placeholder="Search (min 3 letters)">
+        
+        <label for="optionsList" class="mt-2">Select an Option:</label>
+        <select id="optionsList" class="form-control">
+            <option value="">Loading options...</option>
+        </select>
+
+        <input type="text" id="searchBox" class="form-control" onkeyup="searchOptions()" placeholder="Search (min 3 letters)">
+        
+        <label for="optionsList" class="mt-2">Select an Option:</label>
+        <select id="optionsList" class="form-control">
+            <option value="">Loading options...</option>
+        </select>
+    </div>
+    
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

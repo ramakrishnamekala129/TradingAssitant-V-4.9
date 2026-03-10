@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <title>{% if order %}Edit Order{% else %}Add Order{% endif %}</title>
+    <style>
+      .hidden {
+        display: none;
+      }
+      #trailHidden {
+        display: none;
+      }
+      #trailCheckbox:checked + #trailHidden {
+        display: block;
+      }
+      .form-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+      }
+      .form-group {
+        margin-bottom: 1rem;
+      }
+      .btn-cancel {
+        margin-left: 1rem;
+      }
+      .tooltip-icon {
+        margin-left: 0.5rem;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container mt-4">
+      <h2 class="form-title">{% if order %}Edit Order{% else %}Add Order{% endif %}</h2>
+      <ul class="nav nav-tabs" id="orderTabs" role="tablist">
+        <li class="nav-item">
+          <a class="nav-link active" id="basic-tab" data-toggle="tab" href="#basic" role="tab" aria-controls="basic" aria-selected="true">Basic Information</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" id="settings-tab" data-toggle="tab" href="#settings" role="tab" aria-controls="settings" aria-selected="false">Settings</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" id="advanced-tab" data-toggle="tab" href="#advanced" role="tab" aria-controls="advanced" aria-selected="false">Advanced Options</a>
+        </li>
+      </ul>
+      <form id="myForm" onsubmit="submitForm(event)" method="post" action="{{ action_url }}">
+        <div class="tab-content" id="orderTabsContent">
+          <div class="tab-pane fade show active" id="basic" role="tabpanel" aria-labelledby="basic-tab">
+            <div class="row mt-3">
+              {% if order %}
+              <div class="col-md-6 form-group">
+                <label for="_id" class="form-control-sm">ID</label>
+                <input type="text" class="form-control form-control-sm" id="_id" name="_id" value="{{ order['_id'] }}" readonly />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="time" class="form-control-sm">Time</label>
+                <input type="text" class="form-control form-control-sm" id="time" name="time" value="{{ order['time'] }}" readonly />
+              </div>
+              {% endif %}
+              <div class="col-md-6 form-group">
+                <label for="symbol" class="form-control-sm">Symbol</label>
+                {% if order and order['status'] == 'paused' %}
+                <input type="text" class="form-control form-control-sm" id="symbol" name="symbol" value="{{ order['symbol'] }}" readonly />
+                {% else %}
+                <select class="form-control form-control-sm" id="symbol" name="symbol">
+                  <option value="BANKNIFTY" {% if order and order['symbol'] == "BANKNIFTY" %} selected {% endif %}>BANKNIFTY</option>
+                  <option value="NIFTY" {% if order and order['symbol'] == 'NIFTY' %} selected {% endif %}>NIFTY</option>
+                  <option value="FINNIFTY" {% if order and order['symbol'] == 'FINNIFTY' %} selected {% endif %}>FINNIFTY</option>
+                  <option value="CRUDEOIL" {% if order and order['symbol'] == 'CRUDEOIL' %} selected {% endif %}>CRUDEOIL</option>
+                </select>
+                {% endif %}
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="trigger_price" class="form-control-sm">Trigger Price</label>
+                <input class="form-control form-control-sm" id="trigger_price" name="trigger_price" required type="number" step="0.01" value="{% if order %}{{ order['trigger_price'] }}{% endif %}" />
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="settings" role="tabpanel" aria-labelledby="settings-tab">
+            <div class="row mt-3">
+              <div class="col-md-6 form-group">
+                <label for="comparator_type" class="form-control-sm">Comparator</label>
+                <select name="comparator_type" id="comparator_type" class="form-control form-control-sm" required>
+                  <option value=">=" {% if order and order["comparator_type"] == ">=" %} selected {% endif %}>>=</option>
+                  <option value="<=" {% if order and order["comparator_type"] == "<=" %} selected {% endif %}><=</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="trigger_type" class="form-control-sm">Trigger Type</label>
+                <select class="form-control form-control-sm" id="trigger_type" name="trigger_type">
+                  <option value="On Spot" {% if order and order['trigger_type'] == "On Spot" %} selected {% endif %}>On Spot</option>
+                  <option value="On Premium" {% if order and order['trigger_type'] == "On Premium" %} selected {% endif %}>On Premium</option>
+                  <option value="On Future" {% if order and order['trigger_type'] == "On Future" %} selected {% endif %}>On Future</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="option_type" class="form-control-sm">Option Type</label>
+                <select name="option_type" id="option_type" class="form-control form-control-sm" required onchange="toggleStrikeOptions()">
+                  <option value="CE" {% if order and order['option_type'] == "CE" %} selected {% endif %}>CE</option>
+                  <option value="PE" {% if order and order['option_type'] == "PE" %} selected {% endif %}>PE</option>
+                  <option value="FUT" {% if order and order['option_type'] == "FUT" %} selected {% endif %}>FUT</option>
+                  <option value="EQ" {% if order and order['option_type'] == "EQ" %} selected {% endif %}>EQ</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group" id="Fut-container">
+                <label for="expiry" class="form-control-sm">Expiry</label>
+                <select name="expiry" id="expiry" class="form-control form-control-sm" required>
+                  <option value="CurrentMonth" {% if order and order['expiry'] == "CurrentMonth" %} selected {% endif %}>CurrentMonth</option>
+                  <option value="NextMonth" {% if order and order['expiry'] == "NextMonth" %} selected {% endif %}>NextMonth</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group" id="Opt-container">
+                <label for="expiry" class="form-control-sm">Expiry</label>
+                <select name="expiry" id="expiry" class="form-control form-control-sm" required>
+                  <option value="CurrentWeek" {% if order and order['expiry'] == "CurrentWeek" %} selected {% endif %}>CurrentWeek</option>
+                  <option value="NextWeek" {% if order and order['expiry'] == "NextWeek" %} selected {% endif %}>NextWeek</option>
+                  <option value="CurrentMonth" {% if order and order['expiry'] == "CurrentMonth" %} selected {% endif %}>CurrentMonth</option>
+                  <option value="NextMonth" {% if order and order['expiry'] == "NextMonth" %} selected {% endif %}>NextMonth</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group" id="strike-container">
+                <label for="strike" class="form-control-sm">Strike</label>
+                <select name="strike" id="strike" class="form-control form-control-sm" required>
+                  <option value="0" {% if order and order['strike'] == 0 %} selected {% endif %}>ATM</option>
+                  <option value="1" {% if order and order['strike'] == 1 %} selected {% endif %}>OTM+1</option>
+                  <option value="2" {% if order and order['strike'] == 2 %} selected {% endif %}>OTM+2</option>
+                  <option value="3" {% if order and order['strike'] == 3 %} selected {% endif %}>OTM+3</option>
+                  <option value="4" {% if order and order['strike'] == 4 %} selected {% endif %}>OTM+4</option>
+                  <option value="5" {% if order and order['strike'] == 5 %} selected {% endif %}>OTM+5</option>
+                  <option value="-1" {% if order and order['strike'] == -1 %} selected {% endif %}>ITM+1</option>
+                  <option value="-2" {% if order and order['strike'] == -2 %} selected {% endif %}>ITM+2</option>
+                  <option value="-3" {% if order and order['strike'] == -3 %} selected {% endif %}>ITM+3</option>
+                  <option value="-4" {% if order and order['strike'] == -4 %} selected {% endif %}>ITM+4</option>
+                  <option value="-5" {% if order and order['strike'] == -5 %} selected {% endif %}>ITM+5</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="advanced" role="tabpanel" aria-labelledby="advanced-tab">
+            <div class="row mt-3">
+              <div class="col-md-6 form-group">
+                <label for="lot" class="form-control-sm">Lot</label>
+                <input class="form-control form-control-sm" id="lot" name="lot" required type="number" min="2" value="{% if order %}{{ order['lot'] }}{% else %}2{% endif %}" />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="trailCheckbox" class="form-control-sm">Trail</label>
+                <input type="checkbox" class="form-control-sm" name="trail" id="trailCheckbox" value="1" {% if order and order['trail'] == 1 %} checked {% endif %} />
+                <input type="hidden" class="form-control-sm" name="trail" id="trailHidden" value="0" />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="trail_stoploss" class="form-control-sm">TSL</label>
+                <input type="number" name="trail_stoploss" id="trail_stoploss" class="form-control form-control-sm" value="{% if order and order['trail_stoploss'] %}{{ order['trail_stoploss'] }}{% else %}50{% endif %}" required />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="tptype" class="form-control-sm">TP Exit Type</label>
+                <select name="tptype" id="tptype" class="form-control form-control-sm" required onchange="handleTPTypeChange()">
+                  <option value="Price" {% if order and order['tptype'] == "Price" %} selected {% endif %}>Price</option>
+                  <option value="Fibolevel" {% if order and order['tptype'] == "Fibolevel" %} selected {% endif %}>Fibolevel</option>
+                  <option value="3T ST" {% if order and order['tptype'] == "3T ST" %} selected {% endif %}>3T ST</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="sltype" class="form-control-sm">SL Type</label>
+                <select name="sltype" id="sltype" class="form-control form-control-sm" required onchange="handleSLTypeChange()">
+                  <option value="Price" {% if order and order['sltype'] == "Price" %} selected {% endif %}>Price</option>
+                  <option value="Fibolevel" {% if order and order['sltype'] == "Fibolevel" %} selected {% endif %}>Fibolevel</option>
+                  <option value="3T ST" {% if order and order['sltype'] == "3T ST" %} selected {% endif %}>3T ST</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="tp_1qty" class="form-control-sm">TP 1 QTY</label>
+                <input type="number" name="tp_1qty" id="tp_1qty" class="form-control form-control-sm" value="{% if order and order['tp_1qty'] %}{{ order['tp_1qty'] }}{% else %}50{% endif %}" required min="0" step="25" max="100" />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="tp_2qty" class="form-control-sm">TP 2 QTY</label>
+                <input type="number" name="tp_2qty" id="tp_2qty" class="form-control form-control-sm" value="{% if order and order['tp_2qty'] %}{{ order['tp_2qty'] }}{% else %}100{% endif %}" required min="0" step="25" max="100" />
+              </div>
+              <div class="col-md-6 form-group" >
+                <label for="tp_1" class="form-control-sm">TP 1</label>
+                <input type="number" name="tp_1" id="tp_1" class="form-control form-control-sm" value="{% if order and order['tp_1'] %}{{ order['tp_1'] }}{% else %}50{% endif %}" required />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="tp_2" class="form-control-sm">TP 2</label>
+                <input type="number" name="tp_2" id="tp_2" class="form-control form-control-sm" value="{% if order and order['tp_2'] %}{{ order['tp_2'] }}{% else %}100{% endif %}" required />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="sl" class="form-control-sm">SL</label>
+                <input type="number" name="sl" id="sl" class="form-control form-control-sm" value="{% if order and order['sl'] %}{{ order['sl'] }}{% else %}50{% endif %}" required />
+                <input type="hidden" name="status" value="opened">
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="tp1type" class="form-control-sm">TP1 Type</label>
+                <select name="tp1type" id="tp1type" class="form-control form-control-sm" required>
+                  <option value="B0.382" {% if order and order['tp1type'] == "B0.382" %} selected {% endif %}>B0.382</option>
+                  <option value="B0.618" {% if order and order['tp1type'] == "B0.618" %} selected {% endif %}>B0.618</option>
+                  <option value="B1" {% if order and order['tp1type'] == "B1" %} selected {% endif %}>B1</option>
+                  <option value="S0.382" {% if order and order['tp1type'] == "S0.382" %} selected {% endif %}>S0.382</option>
+                  <option value="S0.618" {% if order and order['tp1type'] == "S0.618" %} selected {% endif %}>S0.618</option>
+                  <option value="S1" {% if order and order['tp1type'] == "S1" %} selected {% endif %}>S1</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="tp2type" class="form-control-sm">TP2 Type</label>
+                <select name="tp2type" id="tp2type" class="form-control form-control-sm" required>
+                  <option value="B0.382" {% if order and order['tp2type'] == "B0.382" %} selected {% endif %}>B0.382</option>
+                  <option value="B0.618" {% if order and order['tp2type'] == "B0.618" %} selected {% endif %}>B0.618</option>
+                  <option value="B1" {% if order and order['tp2type'] == "B1" %} selected {% endif %}>B1</option>
+                  <option value="S0.382" {% if order and order['tp2type'] == "S0.382" %} selected {% endif %}>S0.382</option>
+                  <option value="S0.618" {% if order and order['tp2type'] == "S0.618" %} selected {% endif %}>S0.618</option>
+                  <option value="S1" {% if order and order['tp2type'] == "S1" %} selected {% endif %}>S1</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="sltype" class="form-control-sm">SL Type</label>
+                <select name="sltype" id="sltype" class="form-control form-control-sm" required>
+                  <option value="S0.382" {% if order and order['sltype'] == "S0.382" %} selected {% endif %}>S0.382</option>
+                  <option value="S0.618" {% if order and order['sltype'] == "S0.618" %} selected {% endif %}>S0.618</option>
+                  <option value="S1" {% if order and order['sltype'] == "S1" %} selected {% endif %}>S1</option>
+                  <option value="B0.382" {% if order and order['sltype'] == "B0.382" %} selected {% endif %}>B0.382</option>
+                  <option value="B0.618" {% if order and order['sltype'] == "B0.618" %} selected {% endif %}>B0.618</option>
+                  <option value="B1" {% if order and order['sltype'] == "B1" %} selected {% endif %}>B1</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="DaysHead" class="form-control-sm">DaysHead</label>
+                <input class="form-control form-control-sm" id="DaysHead" name="DaysHead" required type="number" min="0" value="{% if order and order['DaysHead'] %}{{ order['DaysHead'] }}{% else %}0{% endif %}" />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="RolloverTime" class="form-control-sm">RolloverTime</label>
+                <input class="form-control form-control-sm" id="RolloverTime" name="RolloverTime" required type="time" value="{% if order and order['RolloverTime'] %}{{ order['RolloverTime'] }}{% else %}13:01{% endif %}" />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="StartTime" class="form-control-sm">StartTime</label>
+                <input class="form-control form-control-sm" id="StartTime" name="StartTime" required type="time" value="{% if order and order['StartTime'] %}{{ order['StartTime'] }}{% else %}09:17{% endif %}" />
+              </div>
+              <div class="col-md-6 form-group">
+                <label for="ExitTime" class="form-control-sm">ExitTime</label>
+                <input class="form-control form-control-sm" id="ExitTime" name="ExitTime" required type="time" value="{% if order and order['ExitTime'] %}{{ order['ExitTime'] }}{% else %}15:20{% endif %}" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row mt-3">
+          <div class="col-md-12 text-right">
+            <button type="submit" class="btn btn-primary btn-sm">{% if order %}Save{% else %}Add Order{% endif %}</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-cancel" onclick="window.location.href='{{ cancel_url }}'">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+      function handleTPTypeChange() {
+        var tpType = document.getElementById('tptype').value;
+        var tpQty = document.getElementById('tpqty');
+        var tpQty2 = document.getElementById('tpqty2');
+        var tpPrice1 = document.getElementById('tpprice');
+        var tpPrice2 = document.getElementById('tpprice2');
+        var tpFibo1 = document.getElementById('tpfibo');
+        var tpFibo2 = document.getElementById('tpfibo2');
+
+        if (tpType === 'Price') {
+          tpQty.style.display = "block";
+          tpQty2.style.display = "block";
+          tpPrice1.style.display = "block";
+          tpPrice2.style.display = "block";
+          tpFibo1.style.display = "none";
+          tpFibo2.style.display = "none";
+        } else if (tpType === 'Fibolevel') {
+          tpQty.style.display = "block";
+          tpQty2.style.display = "block";
+          tpPrice1.style.display = "none";
+          tpPrice2.style.display = "none";
+          tpFibo1.style.display = "block";
+          tpFibo2.style.display = "block";
+        } else if (tpType === '3T ST') {
+          tpQty.style.display = "none";
+          tpQty2.style.display = "none";
+          tpPrice1.style.display = "none";
+          tpPrice2.style.display = "none";
+          tpFibo1.style.display = "none";
+          tpFibo2.style.display = "none";
+        }
+      }
+
+      function handleSLTypeChange() {
+        var slType = document.getElementById('sltype').value;
+        var slPrice = document.getElementById('slprice');
+        var slFibo = document.getElementById('slfibo');
+
+        if (slType === 'Price') {
+          slPrice.style.display = "block";
+          slFibo.style.display = "none";
+        } else if (slType === 'Fibolevel') {
+          slPrice.style.display = "none";
+          slFibo.style.display = "block";
+        } else if (slType === '3T ST') {
+          slPrice.style.display = "none";
+          slFibo.style.display = "none";
+        }
+      }
+
+      function toggleContainers() {
+        var optionType = document.getElementById("option_type").value;
+        var futContainer = document.getElementById("Fut-container");
+        var optContainer = document.getElementById("Opt-container");
+
+        if (optionType === "EQ") {
+          futContainer.style.display = "none";
+          optContainer.style.display = "none";
+        } else if (optionType === "FUT") {
+          futContainer.style.display = "block";
+          optContainer.style.display = "none";
+        } else if (optionType === "CE" || optionType === "PE") {
+          futContainer.style.display = "none";
+          optContainer.style.display = "block";
+        }
+      }
+
+      function toggleStrikeOptions() {
+        var optionType = document.getElementById("option_type").value;
+        var strikeContainer = document.getElementById("strike-container");
+        if (optionType === "EQ" || optionType === "FUT") {
+          strikeContainer.style.display = "none";
+        } else {
+          strikeContainer.style.display = "block";
+        }
+        toggleContainers();
+        handleTPTypeChange();
+        handleSLTypeChange();
+      }
+
+      window.onload = function() {
+        toggleStrikeOptions();
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+217 ce 17
+
+
+26.11%
+50%
+73.18%
+double2025-02-26 23:39:00,000 ERROR: Exception on /add_fractalnubiatimehedgeoption_order_form [GET] [in C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py:838]
+Traceback (most recent call last):
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1473, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 882, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "D:\data\TradingAssitant V 4.8\backend.py", line 1070, in add_fractalnubiatimehedgeoption_order_form
+    return render_template('add_edit_fractalnubiatimehedgeoptionorder.html',symbols=trader.Mcxlist,row_count=5, action_url=url_for('add_fractalnubiatimehedgeoption_order'))
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\templating.py", line 150, in render_template
+    return _render(app, template, context)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\templating.py", line 131, in _render
+    rv = template.render(context)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\jinja2\environment.py", line 1304, in render
+    self.environment.handle_exception()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\jinja2\environment.py", line 939, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "D:\data\TradingAssitant V 4.8\templates\add_edit_fractalnubiatimehedgeoptionorder.html", line 710, in top-level template code
+    {{order["status"]}}
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\jinja2\environment.py", line 468, in getitem
+    return obj[argument]
+jinja2.exceptions.UndefinedError: 'order' is undefined

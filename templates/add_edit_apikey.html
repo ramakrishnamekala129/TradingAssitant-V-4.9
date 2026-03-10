@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <title>{% if order %}Edit API{% else %}Add API{% endif %}</title>
+  </head>
+
+  <style>
+    /* Initially hide the hidden input */
+    #trailHidden {
+        display: none;
+    }
+
+    /* Show the hidden input when the checkbox is checked */
+    #trailCheckbox:checked + #trailHidden {
+        display: block;
+    }
+</style>
+
+  <body>
+    <div class="container mt-4" >
+      <h2>{% if order or shoonya %}Edit API{% else %}Add API{% endif %}</h2>
+
+      <form method="post" action="{{ action_url1 }}">
+          <div class="row">
+              <div class="col">
+                  <div class="md-form">
+                      <label>Select a broker:</label><br>
+                      
+                      <input type="radio" id="aliceblue" name="selectedbroker" value="aliceblue" 
+                             {% if selected_broker == 'aliceblue' %}checked{% endif %}
+                             onchange="this.form.submit()">
+                      <label for="aliceblue">AliceBlue</label><br>
+                      
+                      <input type="radio" id="shoonya" name="selectedbroker" value="shoonya" 
+                             {% if selected_broker == 'shoonya' %}checked{% endif %}
+                             onchange="this.form.submit()">
+                      <label for="shoonya">Shoonya</label><br>
+                      
+                      
+                  </div>
+              </div> 
+          </div>
+      </form>
+
+
+      <form method="post" action="{{ action_url }}">
+        <div class="row">
+                  
+
+        <div class="col">
+        <div class="md-form">
+          <label for="usr" class="form-control-sm">Shoonya ID</label>
+          <input
+            type="hidden"
+            class="form-control form-control-sm"
+            id="_id"
+            name="_id"
+            value="{% if shoonya %}{{ shoonya['_id'] }}{% endif %}"
+            {%
+            if
+            order
+            %}readonly{%
+            endif
+            %}
+          />
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="usr"
+            name="usr"
+            value="{% if shoonya %}{{ shoonya['usr'] }}{% endif %}"
+            required
+
+          />
+        </div></div> 
+      <div class="col">
+        <div class="md-form">
+          <label for="pwd" class="form-control-sm">Shoonya Password</label>
+          <input
+            type="password"
+            class="form-control form-control-sm"
+            id="pwd"
+            name="pwd"
+            value="{% if shoonya %}{{ shoonya['pwd'] }}{% endif %}"
+            required
+          />
+          <button type="button" onclick="togglePassword()" class="btn btn-sm btn-secondary">
+            Show
+          </button>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="md-form">
+          <label for="broker" class="form-control-sm">Broker</label>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="broker"
+            name="broker"
+            value="{% if shoonya %}{{ shoonya['broker'] }} {% else %}shoonya{% endif %}"
+            required
+            readonly
+
+          />
+
+        </div></div>
+
+      <div class="col">
+        <div class="md-form">
+          <label for="apikey" class="form-control-sm">API Key</label>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="apikey"
+            name="apikey"
+            value="{% if shoonya %}{{ shoonya['apikey'] }}{% endif %}" required />
+
+        </div></div> 
+      <div class="col">
+        <div class="md-form">
+          <label for="factor2" class="form-control-sm">Factor2</label>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="factor2"
+            name="factor2"
+            value="{% if shoonya %}{{ shoonya['factor2'] }}{% endif %}" required />
+
+        </div></div> 
+      <div class="col">
+        <div class="md-form">
+          <label  class="form-control-sm">Submit</label>
+          <br />
+          <button type="submit" class="btn btn-primary btn-sm">
+            {% if order %}Save{% else %}Add API{% endif %}
+          </button>
+        </div>
+      </div>
+
+      </div>
+      
+        
+
+
+      </form>
+
+
+
+      <form method="post" action="{{ action_url }}">
+        <div class="row">
+          
+
+        <div class="col">
+        <div class="md-form">
+          <label for="apikey" class="form-control-sm">ALICE BLUE ID</label>
+          <input
+            type="hidden"
+            class="form-control form-control-sm"
+            id="_id"
+            name="_id"
+            value="{% if order %}{{ order['_id'] }}{% endif %}"
+            {%
+            if
+            order
+            %}readonly{%
+            endif
+            %}
+          />
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="apikey"
+            name="apikey"
+            value="{% if order %}{{ order['apikey'] }}{% endif %}"
+            required
+
+          />
+
+        </div></div> 
+      
+      <div class="col">
+        <div class="md-form">
+          <label for="broker" class="form-control-sm">Broker</label>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="broker"
+            name="broker"
+            readonly
+            value="{% if order %}{{ order['broker'] }}{% else %}aliceblue{% endif %}" required />
+
+        </div></div> 
+        
+
+
+      <div class="col">
+        <div class="md-form">
+          <label for="apisecret" class="form-control-sm">API SECRET</label>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="apisecret"
+            name="apisecret"
+            value="{% if order %}{{ order['apisecret'] }}{% endif %}" required />
+
+        </div></div> 
+        
+      <div class="col">
+        <div class="md-form">
+          <label  class="form-control-sm">Submit</label>
+          <br />
+          <button type="submit" class="btn btn-primary btn-sm">
+            {% if order %}Save{% else %}Add API{% endif %}
+          </button>
+        </div>
+      </div>
+
+      </div>
+      
+        
+
+
+      </form>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+  function togglePassword() {
+    const passwordField = document.getElementById("pwd");
+    const toggleButton = event.target;
+
+    if (passwordField.type === "password") {
+      passwordField.type = "text";
+      toggleButton.textContent = "Hide";
+    } else {
+      passwordField.type = "password";
+      toggleButton.textContent = "Show";
+    }
+  }
+</script>
+  </body>
+</html>

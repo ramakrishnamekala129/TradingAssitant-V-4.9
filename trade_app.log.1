@@ -1,0 +1,107 @@
+2025-01-23 08:17:01,797 ERROR: Exception on /add_wma_order [POST] [in C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py:838]
+Traceback (most recent call last):
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1473, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 882, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "d:\data\TradingAssitant V 4.6\backend.py", line 1676, in add_wma_order
+    j = WMA_ORDER_mode(k)
+  File "d:\data\TradingAssitant V 4.6\models.py", line 332, in __init__
+    self.usetype: bool = order['usetype'] == 'True'
+KeyError: 'usetype'
+2025-01-24 00:03:10,353 ERROR: Exception on /add_fractalnubiatime_order_form [GET] [in C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py:838]
+Traceback (most recent call last):
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1473, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 882, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "d:\data\TradingAssitant V 4.6\backend.py", line 1021, in add_fractalnubiatime_order_form
+    return render_template('add_edit_fractalnubiatimeorder.html',symbols=trader.Mcxlist, action_url=url_for('add_fractalnubiatime_order'))
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\helpers.py", line 220, in url_for
+    return current_app.url_for(
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1084, in url_for
+    return self.handle_url_build_error(error, endpoint, values)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1073, in url_for
+    rv = url_adapter.build(  # type: ignore[union-attr]
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\werkzeug\routing\map.py", line 924, in build
+    raise BuildError(endpoint, values, method, self)
+werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'add_fractalnubiatime_order'. Did you mean 'add_fractalnubia_order' instead?
+2025-02-06 19:21:46,397 ERROR: Exception on /add_fractalnubiatime_order_form [GET] [in C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py:838]
+Traceback (most recent call last):
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1473, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 882, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "D:\data\TradingAssitant V 4.6\backend.py", line 1021, in add_fractalnubiatime_order_form
+    return render_template('add_edit_fractalnubiatimeorder.html',symbols=trader.Mcxlist, action_url=url_for('add_fractalnubiatime_order'))
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\helpers.py", line 220, in url_for
+    return current_app.url_for(
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1084, in url_for
+    return self.handle_url_build_error(error, endpoint, values)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1073, in url_for
+    rv = url_adapter.build(  # type: ignore[union-attr]
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\werkzeug\routing\map.py", line 924, in build
+    raise BuildError(endpoint, values, method, self)
+werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'add_fractalnubiatime_order'. Did you mean 'add_fractalnubia_order' instead?
+2025-02-06 19:33:04,342 ERROR: Exception on /add_fractalnubiatime_order_form [GET] [in C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py:838]
+Traceback (most recent call last):
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1473, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 882, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "D:\data\TradingAssitant V 4.6\backend.py", line 1021, in add_fractalnubiatime_order_form
+    return render_template('add_edit_fractalnubiatimeorder.html',symbols=trader.Mcxlist, action_url=url_for('add_fractalnubiatime_order'))
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\helpers.py", line 220, in url_for
+    return current_app.url_for(
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1084, in url_for
+    return self.handle_url_build_error(error, endpoint, values)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1073, in url_for
+    rv = url_adapter.build(  # type: ignore[union-attr]
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\werkzeug\routing\map.py", line 924, in build
+    raise BuildError(endpoint, values, method, self)
+werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'add_fractalnubiatime_order'. Did you mean 'add_fractalnubia_order' instead?
+2025-02-08 13:15:21,973 ERROR: Exception on /historicalbacktest [GET] [in C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py:838]
+Traceback (most recent call last):
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 1473, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 882, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "D:\data\TradingAssitant V 4.6\backend.py", line 546, in historicalbacktest
+    return render_template('historicalbacktest.html', data=data, selected_date=selected_date)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\jinja2\environment.py", line 1084, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\jinja2\environment.py", line 1013, in get_template
+    return self._load_template(name, globals)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\jinja2\environment.py", line 972, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\jinja2\loaders.py", line 138, in load
+    code = environment.compile(source, name, filename)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\jinja2\environment.py", line 768, in compile
+    self.handle_exception(source=source_hint)
+  File "C:\Users\ramak\anaconda3\envs\trade\lib\site-packages\jinja2\environment.py", line 939, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "D:\data\TradingAssitant V 4.6\templates\historicalbacktest.html", line 10, in template
+    {% if selected_start_date %} value="{{ selected_start_date }}" {% else %} value="{{ (current_date|date:'Y-m-d'|add:'-1 month') }}" {% endif %}>
+jinja2.exceptions.TemplateSyntaxError: expected token ')', got ':'

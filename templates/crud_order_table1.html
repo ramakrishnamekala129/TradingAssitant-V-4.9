@@ -1,0 +1,556 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trading Assistant Robot</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    .sticky-nav {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0;
+      background-color: #f8f9fa;
+      z-index: 1000;
+    }
+    .badge-custom {
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 0.3rem;
+      transition: background-color 0.3s;
+    }
+    .badge-custom:hover {
+      background-color: #0056b3;
+      color: #fff;
+    }
+    .table th, .table td {
+      padding: 0.75rem;
+      vertical-align: middle;
+    }
+    .table-hover tbody tr:hover {
+      background-color: #f1f1f1;
+    }
+    .positive-pnl {
+      color: green;
+    }
+    .negative-pnl {
+      color: red;
+    }
+    @keyframes flash {
+      0% { opacity: 1; }
+      50% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    #flashing-btn {
+      animation: flash 1s infinite;
+    }
+    .badge {
+      font-size: 1rem;
+      padding: 0.5rem 1rem;
+    }
+    .dropdown-menu .dropdown-item {
+      font-size: 0.9rem;
+      padding: 0.5rem 1rem;
+    }
+    .nav-tabs .nav-link {
+      font-weight: bold;
+      color: #495057;
+    }
+    .nav-tabs .nav-link.active {
+      color: #fff;
+      background-color: #007bff;
+    }
+    .tab-pane h2 {
+      margin-top: 1rem;
+      color: #343a40;
+    }
+    .table {
+      font-size: 0.9rem;
+    }
+    .btn {
+      font-size: 0.9rem;
+    }
+    @media (max-width: 768px) {
+      .nav-tabs .nav-item {
+        width: 100%;
+        text-align: center;
+      }
+      .nav-tabs .nav-link {
+        font-size: 0.9rem;
+      }
+      .table-responsive {
+        overflow-x: auto;
+      }
+      .table th, .table td {
+        font-size: 0.8rem;
+      }
+      .btn {
+        font-size: 0.8rem;
+      }
+      .badge {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.0.4/socket.io.js" integrity="sha512-aMGMvNYu8Ue4G+fHa359jcPb1u+ytAF+P2SCb+PxrjCdO3n3ZTxJ30zuH39rimUggmTwmh2u7wvQsDTHESnmfQ==" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div class="container mt-4">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <div>{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <ul class="nav nav-tabs sticky-nav" id="orderTabs" role="tablist">
+    <li class="nav-item">
+      <a class="nav-link active" id="strategy-tab" data-toggle="tab" href="#strategy" role="tab" aria-controls="strategy" aria-selected="true">
+        <i class="fas fa-lightbulb"></i> Strategy
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" id="orders-tab" data-toggle="tab" href="#orders" role="tab" aria-controls="orders" aria-selected="false">
+        <i class="fas fa-list"></i> Orders
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" id="positions-tab" data-toggle="tab" href="#positions" role="tab" aria-controls="positions" aria-selected="false">
+        <i class="fas fa-chart-line"></i> Positions
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" id="closedOrders-tab" data-toggle="tab" href="#closedOrders" role="tab" aria-controls="closedOrders" aria-selected="false">Closed Orders</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" id="closedPositions-tab" data-toggle="tab" href="#closedPositions" role="tab" aria-controls="closedPositions" aria-selected="false">Closed Positions</a>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="orderTabsContent">
+    <div class="tab-pane fade show active" id="strategy" role="tabpanel" aria-labelledby="strategy-tab">
+      <div class="row mt-3">
+        {% if not usersubscri %}
+        <div class="col mb-2">
+          <h4><span class="badge badge-danger-custom badge-custom">Plan is Expired</span></h4>
+        </div>
+        {% else %}
+        <div class="col mb-2">
+          <div class="dropdown">
+            <button class="btn badge-success-custom badge-custom dropdown-toggle" type="button" id="addStrategyDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              Add Strategy
+            </button>
+            <div class="dropdown-menu" aria-labelledby="addStrategyDropdown">
+              <a class="dropdown-item" href="{{ url_for('add_rf_form') }}">SSAUTO Options</a>
+              <a class="dropdown-item" href="{{ url_for('add_sstrike_form') }}">New 143</a>
+              <a class="dropdown-item" href="{{ url_for('add_ema_form') }}">143 Options</a>
+              <a class="dropdown-item" href="{{ url_for('add_ssalgo_form') }}">SSALGOHF Options</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="{{ url_for('add_ssalgo_fut_form') }}">Index FUTURE SSALGO</a>
+              <a class="dropdown-item" href="{{ url_for('add_ema_fut_form') }}">Index FUTURE 143</a>
+              <hr>
+              <a class="dropdown-item" href="{{ url_for('add_ssequityfno_eq_form') }}">EQUITY OPTIONS FUTURE</a>
+            </div>
+          </div>
+        </div>
+        {% if equity %}
+        <div class="col-md-2 mb-2">
+          <h4><a href="{{ url_for('add_ssequity_eq_form') }}"><span class="badge badge-success-custom badge-custom">Chartink</span></a></h4>
+        </div>
+        {% endif %}
+        {% endif %}
+        <div class="col mb-2">
+          {% if userlog %}
+          <h3><span class="badge badge-success-custom badge-custom">*****</span></h3>
+          {% else %}
+          <h4><a href="https://ant.aliceblueonline.com"><span class="badge badge-danger-custom badge-custom">LOGIN WITH YOUR ALICEBLUE ACCOUNT</span></a></h4>
+          <h4><a href="https://ant.aliceblueonline.com"><span class="badge badge-danger-custom badge-custom">మీ ALICEBLUE అకౌంట్ లాగిన్ చేయండి</span></a></h4>
+          {% endif %}
+        </div>
+        {% if adminuser %}
+        <div class="col mb-2">
+          <h4><a href="{{ url_for('admin') }}"><span class="badge badge-warning-custom badge-custom">Admin</span></a></h4>
+        </div>
+        {% endif %}
+      </div>
+      <h2 class="mt-4">Strategy Table</h2>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover table-sm">
+          <thead>
+            <tr>
+              <th>Actions</th>
+              <th>Time</th>
+              <th>BOT</th>
+              <th>Strategy</th>
+              <th>Symbol</th>
+              <th>TF</th>
+              <th>Live</th>
+              <th>LOTS</th>
+              <th>Duration</th>
+              <th>B/S Mode</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in strategy %}
+            <tr>
+              <td>
+                {% if order["status"] == 'opened' %}
+                <a href="{{ url_for('stop_ssalgo', order_time=order['botcode']) }}" class="btn btn-danger btn-sm">Stop</a>
+                <a href="{{ url_for('edit_strategy_form', order_time=order['botcode']) }}" class="btn btn-primary btn-sm">Modify</a>
+                {% else %}
+                {% if usersubscri %}
+                <a href="{{ url_for('start_ssalgo', order_time=order['botcode']) }}" class="btn btn-success btn-sm">Start</a>
+                {% endif %}
+                <a href="{{ url_for('edit_strategy_form', order_time=order['botcode']) }}" class="btn btn-primary btn-sm">Modify</a>
+                <a href="{{ url_for('delete_ssalgo', order_time=order['botcode']) }}" class="btn btn-danger btn-sm">Delete</a>
+                {% endif %}
+              </td>
+              <td>{{ order["time"] }}</td>
+              <td>{{ order["botname"] }}</td>
+              <td>{{ order["strategy"] }}</td>
+              <td>{{ order["symbol"] }}</td>
+              <td>{{ order["timeframe"] }}</td>
+              <td>{{ 'Live' if order['live'] else 'Paper' }}</td>
+              <td>{{ order["lot"] }}</td>
+              <td>{{ 'Intraday' if order["intraday"] else 'Positional' }}</td>
+              <td>{{ 'Buyer' if order["BSmode"] else 'Seller' }}</td>
+              <td>{{ order["status"] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="orders" role="tabpanel" aria-labelledby="orders-tab">
+      <div class="container mt-4">
+        <div class="mb-2">
+          <a href="{{ url_for('add_order_form') }}" class="btn btn-success">Add Order</a>
+        </div>
+        <div class="mb-2">
+          <a href="{{ url_for('add_new_order_form') }}" class="btn btn-success">Add New Order</a>
+        </div>
+        <h2 class="mt-4">Order Table</h2>
+        <div class="table-responsive-sm">
+          <table class="table table-bordered table-hover table-sm">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Symbol</th>
+                <th>IN TRADE</th>
+                <th>T Type</th>
+                <th>S LTP</th>
+                <th>CMP</th>
+                <th>T Price</th>
+                <th>Option</th>
+                <th>LOTS</th>
+                <th>Trail</th>
+                <th>TSL</th>
+                <th>TP1</th>
+                <th>TP2</th>
+                <th>SL</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in orders %}
+              <tr>
+                <td>{{ order["entry_id"] }}</td>
+                <td>{{ order["symbol"] }}</td>
+                <td>NO</td>
+                <td>{{ order["trigger_type"] }}</td>
+                <td id="price_{{order['time']}}"></td>
+                <td>{{ order["comparator_type"] }}</td>
+                <td>{{ order["trigger_price"] }}</td>
+                <td>{{ order["option_type"] }}</td>
+                <td>{{ order["lot"] }}</td>
+                <td>{{ order["trail"] }}</td>
+                <td>{{ order["trail_stoploss"] }}</td>
+                <td>{{ order["tp_1"] }}</td>
+                <td>{{ order["tp_2"] }}</td>
+                <td>{{ order["sl"] }}</td>
+                <td>
+                  <a href="{{ url_for('edit_order_form', order_time=order['time']) }}" class="btn btn-primary btn-sm">Edit</a>
+                  <a href="{{ url_for('delete_order', order_time=order['time']) }}" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="positions" role="tabpanel" aria-labelledby="positions-tab">
+      <div class="container mt-4">
+        <h2 class="mt-4">Position Table</h2>
+        <div class="table-responsive-sm">
+          <table class="table table-bordered table-hover table-sm">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Symbol</th>
+                <th>T Type</th>
+                <th>S LTP</th>
+                <th>LTP</th>
+                <th>CMP</th>
+                <th>T Price</th>
+                <th>Option</th>
+                <th>LOTS</th>
+                <th>Trail</th>
+                <th>TSL</th>
+                <th>TP1</th>
+                <th>TP2</th>
+                <th>SL</th>
+                <th>PNL</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in positions %}
+              <tr>
+                <td>{{ order["time"] }}</td>
+                <td>{{ order["optionname"] }}</td>
+                <td>{{ order["track"] }}</td>
+                <td id="current_price_{{order['entry_id']}}"></td>
+                <td id="current_option_price_{{order['entry_id']}}"></td>
+                <td>{{ order["comparator_type"] }}</td>
+                <td>{{ order["entry_price"] }}</td>
+                <td>{{ order["side"] }}</td>
+                <td>{{ order["lot"] }}</td>
+                <td>{{ order["trail"] }}</td>
+                <td>{{ order["tsl"] }}</td>
+                <td>{{ order["tp_1"] }}</td>
+                <td>{{ order["tp_2"] }}</td>
+                <td>{{ order["sl"] }}</td>
+                <td id="pnl_{{order['entry_id']}}">{{ order["pnl"] }}</td>
+                <td>
+                  <a href="{{ url_for('edit_position_form', position_time=order['entry_id']) }}" class="btn btn-primary btn-sm">Update</a>
+                  <a href="{{ url_for('delete_position', position_time=order['entry_id']) }}" class="btn btn-danger btn-sm">Exit</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="closedOrders" role="tabpanel" aria-labelledby="closedOrders-tab">
+      <div class="container mt-4">
+        <h2 class="mt-4">Closed Order Table</h2>
+        <div class="table-responsive-sm">
+          <table class="table table-bordered table-hover table-sm">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Symbol</th>
+                <th>IN TRADE</th>
+                <th>T Type</th>
+                <th>S LTP</th>
+                <th>CMP</th>
+                <th>T Price</th>
+                <th>Option</th>
+                <th>LOTS</th>
+                <th>Trail</th>
+                <th>TSL</th>
+                <th>TP1</th>
+                <th>TP2</th>
+                <th>SL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in closedorders %}
+              <tr>
+                <td>{{ order["entry_id"] }}</td>
+                <td>{{ order["symbol"] }}</td>
+                <td>NO</td>
+                <td>{{ order["trigger_type"] }}</td>
+                <td>0</td>
+                <td>{{ order["comparator_type"] }}</td>
+                <td>{{ order["trigger_price"] }}</td>
+                <td>{{ order["option_type"] }}</td>
+                <td>{{ order["lot"] }}</td>
+                <td>{{ order["trail"] }}</td>
+                <td>{{ order["trail_stoploss"] }}</td>
+                <td>{{ order["tp_1"] }}</td>
+                <td>{{ order["tp_2"] }}</td>
+                <td>{{ order["sl"] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="closedPositions" role="tabpanel" aria-labelledby="closedPositions-tab">
+      <div class="container mt-4">
+        <h2 class="mt-4">Closed Position Table</h2>
+        <div class="table-responsive-sm">
+          <table class="table table-bordered table-hover table-sm">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Symbol</th>
+                <th>T Type</th>
+                <th>S LTP</th>
+                <th>LTP</th>
+                <th>CMP</th>
+                <th>T Price</th>
+                <th>Option</th>
+                <th>LOTS</th>
+                <th>Trail</th>
+                <th>TSL</th>
+                <th>TP1</th>
+                <th>TP2</th>
+                <th>SL</th>
+                <th>PNL</th>
+                <th>Close Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in closedpositions %}
+              <tr>
+                <td>{{ order["time"] }}</td>
+                <td>{{ order["optionname"] }}</td>
+                <td>{{ order["track"] }}</td>
+                <td id="current_price_{{order['entry_id']}}">0</td>
+                <td id="current_option_price_{{order['entry_id']}}">0</td>
+                <td>{{ order["comparator_type"] }}</td>
+                <td>{{ order["entry_price"] }}</td>
+                <td>{{ order["side"] }}</td>
+                <td>{{ order["lot"] }}</td>
+                <td>{{ order["trail"] }}</td>
+                <td>{{ order["tsl"] }}</td>
+                <td>{{ order["tp_1"] }}</td>
+                <td>{{ order["tp_2"] }}</td>
+                <td>{{ order["sl"] }}</td>
+                <td>{{ order["pnl"] }}</td>
+                <td>{{ order["exittime"] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script>
+  function updatePNLAndCurrentPrice(entry_id) {
+    $.ajax({
+      url: `/get_pnl_current_price/${entry_id}`,
+      type: 'GET',
+      success: function (data) {
+        $(`#pnl_${entry_id}`).text(data.pnl);
+        $(`#current_price_${entry_id}`).text(data.current_price);
+        $(`#current_option_price_${entry_id}`).text(data.option_price);
+      },
+      error: function (error) {
+        console.error('Error fetching PNL and current price:', error);
+      }
+    });
+  }
+
+  function getOrderEntryIds() {
+    $.ajax({
+      url: '/get_order_entry_ids',
+      type: 'GET',
+      success: function (data) {
+        const order_entry_ids = data.order_entry_ids;
+        order_entry_ids.forEach(updatePNLAndCurrentPrice);
+
+        setInterval(function () {
+          order_entry_ids.forEach(updatePNLAndCurrentPrice);
+        }, 2000);
+      },
+      error: function (error) {
+        console.error('Error fetching order entry IDs:', error);
+      }
+    });
+  }
+
+  $(document).ready(getOrderEntryIds);
+
+  $(document).ready(function() {
+    var socket = io();
+
+    socket.on('connect', function() {
+      socket.emit('my_event', {data: 'I\'m connected!'});
+    });
+
+    socket.on('my_response', function(msg, cb) {
+      console.log("Raw message received:", msg);
+
+      let data;
+      try {
+        data = typeof msg.position === "string" ? JSON.parse(msg.position) : msg.position;
+        console.log("Parsed data:", data);
+      } catch (e) {
+        console.error("Failed to parse data:", e);
+        data = null;
+      }
+
+      if (Array.isArray(data)) {
+        updateRows(data);
+      } else {
+        console.error("Data is not an array:", data);
+      }
+
+      if (cb) cb();
+    });
+
+    function updateRows(data) {
+      var tableBody = $("#positionsTable tbody");
+      tableBody.empty();
+
+      $.each(data, function(index, position) {
+        var pnlColor = position.pnl > 0 ? "green" : "red";
+
+        var row = "<tr>" +
+          "<td style='color:" + pnlColor + "; font-weight: bold;'>" + position.pnl + "</td>" +
+          "<td>" + new Date(position.time * 1000).toLocaleTimeString() + "</td>" +
+          "<td>" + position.botname + "</td>" +
+          "<td>" + position.optionname + "</td>" +
+          "<td>" + position.optionexit + "</td>" +
+          "<td>" + position.current_price + "</td>" +
+          "<td>" + (position.live ? "Live" : "Paper") + "</td>" +
+          "<td>" + position.lot + "</td>" +
+          "<td>" + (position.side) + "</td>" +
+          "<td>" + (position.BSmode ? "Buy" : "Sell") + "</td>" +
+          "<td>" + (position.intraday ? "Intraday" : "Positional") + "</td>" +
+          "<td>" + position.status + "</td>" +
+          "<td><a href='/delete_oposition/" + position.entry_id + "' class='btn btn-danger btn-sm'>Exit</a></td>" +
+        "</tr>";
+
+        tableBody.append(row);
+      });
+    }
+
+    $('form#test').submit(function(event) {
+      socket.emit('test_message', {data: 'Test message sent'});
+      return false;
+    });
+
+    $('form#broadcast').submit(function(event) {
+      socket.emit('broadcast_message', {data: 'broadcast triggered'});
+      return false;
+    });
+  });
+</script>
+</body>
+</html>
+{% endblock %}

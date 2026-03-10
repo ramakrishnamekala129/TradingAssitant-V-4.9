@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Option Rows</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchOptionsFromAPI();
+            addRow(); // Ensure at least one row is present initially
+        });
+
+        let allOptions = [];
+
+        async function fetchOptionsFromAPI() {
+            try {
+                let response = await fetch('/tradesymbols');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                let data = await response.json();
+                if (!Array.isArray(data)) {
+                    throw new Error("Invalid data format received from API");
+                }
+                allOptions = data;
+            } catch (error) {
+                console.error("Error fetching options:", error);
+            }
+        }
+
+        function addRow() {
+            let table = document.getElementById("optionsTable").getElementsByTagName('tbody')[0];
+            let row = table.insertRow();
+            let index = table.rows.length - 1;
+
+            row.innerHTML = `
+                <td>
+                    <input type="text" class="form-control searchBox" onkeyup="searchOptions(this, 'dropdown${index}')" placeholder="Search option">
+                </td>
+                <td>
+                    <select id="dropdown${index}" class="form-control optionsList">
+                        <option value="">Select option...</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="number" class="form-control" placeholder="Lot size" value="1">
+                </td>
+                <td>
+                    <select class="form-control">
+                        <option value="BUY">BUY</option>
+                        <option value="SELL">SELL</option>
+                    </select>
+                </td>
+                <td>
+                    <button class="btn btn-danger" onclick="removeRow(this)">Remove</button>
+                </td>
+            `;
+        }
+
+        function removeRow(button) {
+            let table = document.getElementById("optionsTable").getElementsByTagName('tbody')[0];
+            let row = button.parentNode.parentNode;
+            if (table.rows.length > 1) {
+                row.parentNode.removeChild(row);
+            }
+        }
+
+        function searchOptions(input, dropdownId) {
+            let searchTerm = input.value.toUpperCase().replace(/\s+/g, '');
+            let dropdown = document.getElementById(dropdownId);
+            dropdown.innerHTML = "";
+
+            if (searchTerm.length < 3) {
+                let defaultOption = document.createElement("option");
+                defaultOption.value = "";
+                defaultOption.textContent = "Type at least 3 letters...";
+                dropdown.appendChild(defaultOption);
+                return;
+            }
+
+            let filteredOptions = allOptions.filter(option => 
+                option.toUpperCase().replace(/\s+/g, '').includes(searchTerm)
+            );
+
+            if (filteredOptions.length === 0) {
+                let defaultOption = document.createElement("option");
+                defaultOption.value = "";
+                defaultOption.textContent = "No matching options";
+                dropdown.appendChild(defaultOption);
+            } else {
+                filteredOptions.forEach(option => {
+                    let listItem = document.createElement("option");
+                    listItem.value = option;
+                    listItem.textContent = option;
+                    dropdown.appendChild(listItem);
+                });
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="container mt-4">
+        <h3>Dynamic Option Selection</h3>
+        <button class="btn btn-primary mb-3" onclick="addRow()">Add Row</button>
+        <table class="table" id="optionsTable">
+            <thead>
+                <tr>
+                    <th>Search</th>
+                    <th>Option</th>
+                    <th>Lot</th>
+                    <th>Buy/Sell</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

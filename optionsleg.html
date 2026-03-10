@@ -1,0 +1,200 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>Option Hedge Legs Management</title>  
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>  
+    <style>  
+        body {  
+            font-family: Arial, sans-serif;  
+            margin: 20px;  
+            padding: 20px;  
+            border: 1px solid #ccc;  
+        }  
+        table {  
+            width: 100%;  
+            border-collapse: collapse;  
+            margin-top: 20px;  
+        }  
+        th, td {  
+            padding: 8px;  
+            border: 1px solid #ddd;  
+            text-align: left;  
+        }  
+        button {  
+            padding: 5px 10px;  
+            margin-top: 10px;  
+        }  
+        #legList {  
+            margin-top: 20px;  
+        }  
+        canvas {  
+            margin-top: 20px;  
+        }  
+    </style>  
+</head>  
+<body>  
+
+<h1>Option Hedge Legs for Nifty/Bank Nifty</h1>  
+
+<label>Expiry Date: <b>19 Dec 2024</b></label>  
+<br><br>  
+<select id="optionType">  
+    <option value="Call">Call</option>  
+    <option value="Put">Put</option>  
+</select>  
+<input type="text" id="strikePrice" placeholder="Strike Price" />  
+<input type="text" id="premium" placeholder="Premium" />  
+<button onclick="addLeg()">Add Leg</button>  
+
+<table id="legsTable">  
+    <thead>  
+        <tr>  
+            <th>Type</th>  
+            <th>Strike Price</th>  
+            <th>Premium</th>  
+            <th>Expiry Date</th>  
+            <th>Action</th>  
+        </tr>  
+    </thead>  
+    <tbody>  
+    </tbody>  
+</table>  
+
+<button onclick="submitLegs()">Submit Legs</button>  
+
+<h2>List of Legs:</h2>  
+<ul id="legList"></ul>  
+
+<h2>Payoff Graph:</h2>  
+<canvas id="payoffChart" width="400" height="200"></canvas>  
+
+<script>  
+    let legs = [];  
+    const predefinedLegs = [  
+        { type: "Call", strikePrice: 24150, premium: 11.40 },  
+        { type: "Call", strikePrice: 24450, premium: 16.30 },  
+        { type: "Put", strikePrice: 24000, premium: 21.50 },  
+        { type: "Put", strikePrice: 24250, premium: 22.50 }  
+    ];  
+
+    predefinedLegs.forEach(leg => {  
+        legs.push(leg);  
+        addRowToTable(leg);  
+    });  
+
+    function addRowToTable(leg) {  
+        const tableBody = document.getElementById('legsTable').getElementsByTagName('tbody')[0];  
+        const newRow = tableBody.insertRow();  
+        newRow.innerHTML = `  
+            <td>${leg.type}</td>  
+            <td>${leg.strikePrice}</td>  
+            <td>${leg.premium}</td>  
+            <td>19 Dec 2024</td>  
+            <td><button onclick="removeLeg(this)">Remove</button></td>  
+        `;  
+    }  
+
+    function addLeg() {  
+        const optionType = document.getElementById('optionType').value;  
+        const strikePrice = parseFloat(document.getElementById('strikePrice').value);  
+        const premium = parseFloat(document.getElementById('premium').value);  
+
+        if (isNaN(strikePrice) || isNaN(premium)) {  
+            alert("Please fill in all fields correctly.");  
+            return;  
+        }  
+
+        const leg = { type: optionType, strikePrice, premium };  
+        legs.push(leg);  
+        addRowToTable(leg);  
+
+        document.getElementById('strikePrice').value = '';  
+        document.getElementById('premium').value = '';  
+    }  
+
+    function removeLeg(button) {  
+        const row = button.parentNode.parentNode;  
+        const strikePrice = parseFloat(row.cells[1].innerText);  
+        const optionType = row.cells[0].innerText;  
+        legs = legs.filter(leg => leg.strikePrice !== strikePrice || leg.type !== optionType);  
+
+        row.parentNode.removeChild(row);  
+    }  
+
+    function submitLegs() {  
+        const legList = document.getElementById('legList');  
+        legList.innerHTML = '';  
+
+        for (let leg of legs) {  
+            const listItem = document.createElement('li');  
+            listItem.textContent = `${leg.type} - Strike Price: ${leg.strikePrice}, Premium: ${leg.premium}`;  
+            legList.appendChild(listItem);  
+        }  
+
+        plotPayoffGraph();  
+    }  
+
+    function plotPayoffGraph() {  
+        const ctx = document.getElementById('payoffChart').getContext('2d');  
+
+        const labels = [];  
+        const payoff = [];  
+
+        // Adjust price range around the average of given strike prices  
+        for (let price = 23000; price <= 25000; price += 100) {  
+            let totalPayoff = 0;  
+
+            for (let leg of legs) {  
+                if (leg.type === 'Call') {  
+                    totalPayoff += Math.max(0, price - leg.strikePrice) - leg.premium;  
+                } else {  
+                    totalPayoff += Math.max(0, leg.strikePrice - price) - leg.premium;  
+                }  
+            }  
+
+            labels.push(price);  
+            payoff.push(totalPayoff);  
+        }  
+
+        const data = {  
+            labels: labels,  
+            datasets: [{  
+                label: 'Payoff',  
+                data: payoff,  
+                borderColor: 'rgba(75, 192, 192, 1)',  
+                fill: false,  
+            }]  
+        };  
+
+        if (window.payoffChart) {  
+            window.payoffChart.destroy();  
+        }  
+
+        window.payoffChart = new Chart(ctx, {  
+            type: 'line',  
+            data: data,  
+            options: {  
+                responsive: true,  
+                scales: {  
+                    x: {  
+                        title: {  
+                            display: true,  
+                            text: 'Underlying Price'  
+                        }  
+                    },  
+                    y: {  
+                        title: {  
+                            display: true,  
+                            text: 'Payoff'  
+                        }  
+                    }  
+                }  
+            }  
+        });  
+    }  
+</script>  
+
+</body>  
+</html>
